@@ -51,6 +51,31 @@ class InicioPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 20),
+              SizedBox(
+  width: double.infinity,
+  child: ElevatedButton.icon(
+    onPressed: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const DineroPage(),
+        ),
+      );
+    },
+    icon: const Icon(Icons.account_balance_wallet),
+    label: const Text('Mi dinero'),
+    style: ElevatedButton.styleFrom(
+      backgroundColor: const Color(0xFF00C9A7),
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      textStyle: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+  ),
+),
+const SizedBox(height: 20),
 
               const Text(
                 'Construye tu riqueza,\nun hábito a la vez.',
