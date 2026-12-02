@@ -1428,7 +1428,7 @@ const SizedBox(height: 15),
                   if (!esIngreso)
                     TextButton.icon(
                       onPressed: () {
-                        _cambiarEstadoPago(indice);
+                        _cambiarEstadoPago(gastos.indexOf(item));
                       },
                       icon: Icon(
                         (item['pagado'] ?? false)
