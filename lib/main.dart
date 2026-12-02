@@ -946,10 +946,35 @@ void _mostrarFormulario({
 
               const SizedBox(height: 30),
 
-              _tituloSeccion(
-                'Gastos',
-                Icons.money_off,
-              ),
+              Row(
+  children: [
+    const Icon(
+      Icons.money_off,
+      color: Color(0xFF00C9A7),
+      size: 26,
+    ),
+    const SizedBox(width: 10),
+    const Text(
+      'Gastos',
+      style: TextStyle(
+        fontSize: 28,
+        fontWeight: FontWeight.bold,
+      ),
+    ),
+    const SizedBox(width: 8),
+    Expanded(
+      child: Text(
+        '(${filtroGastos == 'pendientes' ? 'Pendientes' : filtroGastos == 'pagados' ? 'Pagados' : 'Total'}: \$${NumberFormat('#,##0', 'es_CO').format(filtroGastos == 'pendientes' ? gastos.where((e) => !(e['pagado'] ?? false)).fold<double>(0, (s, e) => s + (e['valor'] as num).toDouble()) : filtroGastos == 'pagados' ? gastos.where((e) => (e['pagado'] ?? false)).fold<double>(0, (s, e) => s + (e['valor'] as num).toDouble()) : totalGastos)})',
+        style: const TextStyle(
+          fontSize: 12,
+          color: Colors.grey,
+          fontWeight: FontWeight.w600,
+        ),
+        overflow: TextOverflow.ellipsis,
+      ),
+    ),
+  ],
+),
 
               const SizedBox(height: 12),
               Row(
