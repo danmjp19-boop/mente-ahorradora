@@ -107,12 +107,22 @@ class InicioPage extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _tarjetaEstadistica(
-                    icono: Icons.account_balance_wallet,
-                    titulo: 'Mi dinero',
-                    valor: 'Ver',
-                  ),
-                ),
+                    child: GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const DineroPage(),
+                         ),
+                       );
+                     },
+                     child: _tarjetaEstadistica(
+                       icono: Icons.account_balance_wallet,
+                       titulo: 'Mi dinero',
+                       valor: 'Ver',
+                     ),
+                   ),
+                 ),
                 ],
               ),
 
