@@ -952,11 +952,68 @@ void _mostrarFormulario({
               ),
 
               const SizedBox(height: 12),
+              Row(
+  children: [
+    Expanded(
+      child: _contadorGastos(
+        'Pendientes',
+        pendientes,
+        Colors.orange,
+        filtroGastos == 'pendientes',
+        () {
+          setState(() {
+            filtroGastos = 'pendientes';
+          });
+        },
+      ),
+    ),
+    const SizedBox(width: 8),
+    Expanded(
+      child: _contadorGastos(
+        'Pagados',
+        pagados,
+        Colors.green,
+        filtroGastos == 'pagados',
+        () {
+          setState(() {
+            filtroGastos = 'pagados';
+          });
+        },
+      ),
+    ),
+    const SizedBox(width: 8),
+    Expanded(
+      child: _contadorGastos(
+        'Total',
+        totalMovimientosGastos,
+        Colors.blue,
+        filtroGastos == 'todos',
+        () {
+          setState(() {
+            filtroGastos = 'todos';
+          });
+        },
+      ),
+    ),
+  ],
+),
+
+const SizedBox(height: 15),
 
               _listaMovimientos(
-                lista: gastos,
-                esIngreso: false,
-              ),
+  lista: filtroGastos == 'todos'
+      ? gastos
+      : gastos.where((item) {
+          final estaPagado = item['pagado'] ?? false;
+
+          if (filtroGastos == 'pagados') {
+            return estaPagado;
+          }
+
+          return !estaPagado;
+        }).toList(),
+  esIngreso: false,
+),
 
               const SizedBox(height: 15),
 
@@ -994,6 +1051,53 @@ void _mostrarFormulario({
       ),
     );
   }
+
+  Widget _contadorGastos(
+  String titulo,
+  int cantidad,
+  Color color,
+  bool seleccionado,
+  VoidCallback alPresionar,
+) {
+  return GestureDetector(
+    onTap: alPresionar,
+    child: Container(
+      padding: const EdgeInsets.symmetric(
+        vertical: 14,
+        horizontal: 5,
+      ),
+      decoration: BoxDecoration(
+        color: const Color(0xFF151C31),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: seleccionado ? color : Colors.transparent,
+          width: 2,
+        ),
+      ),
+      child: Column(
+        children: [
+          Text(
+            titulo,
+            style: TextStyle(
+              color: color,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            cantidad.toString(),
+            style: TextStyle(
+              color: color,
+              fontSize: 25,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
 
   Widget _resumen(
     String titulo,
