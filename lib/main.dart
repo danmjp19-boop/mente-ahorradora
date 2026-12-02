@@ -105,6 +105,14 @@ class InicioPage extends StatelessWidget {
                       valor: '0',
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _tarjetaEstadistica(
+                    icono: Icons.account_balance_wallet,
+                    titulo: 'Mi dinero',
+                    valor: 'Ver',
+                  ),
+                ),
                 ],
               ),
 
