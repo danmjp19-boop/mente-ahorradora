@@ -124,21 +124,23 @@ class _InicioPageState extends State<InicioPage> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
+                      onTap: () async {
+                        await Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => const MetasPage(),
                           ),
                         );
-                     },
-                    child: _tarjetaEstadistica(
-                      icono: Icons.track_changes,
-                      titulo: 'Metas',
-                      valor: cantidadMetas.toString(),
+
+                        await _cargarCantidadMetas();
+                      },
+                      child: _tarjetaEstadistica(
+                        icono: Icons.track_changes,
+                        titulo: 'Metas',
+                        valor: cantidadMetas.toString(),
+                      ),
                     ),
-                   ),
-                 ),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: GestureDetector(
