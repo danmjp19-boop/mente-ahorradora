@@ -782,14 +782,48 @@ class _MetasPageState extends State<MetasPage> {
                                 ),
                               ),
                               IconButton(
-                                onPressed: () async {
-                                  setState(() {
-                                    metas.removeAt(indice);
-                                  });
-                                  await _guardarMetas();
-                                },
-                                icon: const Icon(Icons.delete_outline),
-                              ),
+  tooltip: 'Eliminar meta',
+  onPressed: () async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar meta'),
+        content: Text(
+          '¿Estás seguro de que deseas eliminar la meta "${meta['nombre']}"? Esta acción no se puede deshacer.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext, false);
+            },
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red,
+            ),
+            onPressed: () {
+              Navigator.pop(dialogContext, true);
+            },
+            child: const Text('Sí, eliminar'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmar != true) return;
+
+    setState(() {
+      metas.removeAt(indice);
+    });
+
+    await _guardarMetas();
+  },
+  icon: const Icon(
+    Icons.delete_outline,
+    color: Colors.white70,
+  ),
+),
                             ],
                           ),
                           const SizedBox(height: 12),
