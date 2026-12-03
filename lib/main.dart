@@ -774,6 +774,14 @@ class _MetasPageState extends State<MetasPage> {
                                 ),
                               ),
                               IconButton(
+                                tooltip: 'Editar meta',
+                                onPressed: () => _editarMeta(indice),
+                                icon: const Icon(
+                                  Icons.edit_outlined,
+                                  color: Color(0xFF00C9A7),
+                                ),
+                              ),
+                              IconButton(
                                 onPressed: () async {
                                   setState(() {
                                     metas.removeAt(indice);
