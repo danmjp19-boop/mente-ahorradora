@@ -580,6 +580,115 @@ class _MetasPageState extends State<MetasPage> {
 
     controller.dispose();
   }
+  Future<void> _editarMeta(int indice) async {
+  final meta = metas[indice];
+
+  final nombreController = TextEditingController(
+    text: meta['nombre'],
+  );
+
+  final valorController = TextEditingController(
+    text: (meta['objetivo'] as num).toStringAsFixed(0),
+  );
+
+  DateTime fecha = DateTime.parse(meta['fecha']);
+
+  await showDialog(
+    context: context,
+    builder: (dialogContext) {
+      return StatefulBuilder(
+        builder: (context, actualizar) {
+          return AlertDialog(
+            title: const Text('Editar meta'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: nombreController,
+                    decoration: const InputDecoration(
+                      labelText: 'Nombre de la meta',
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  TextField(
+                    controller: valorController,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FormatoMiles()],
+                    decoration: const InputDecoration(
+                      labelText: 'Valor objetivo',
+                      prefixText: '\$ ',
+                    ),
+                  ),
+                  const SizedBox(height: 15),
+                  ListTile(
+                    title: const Text('Fecha límite'),
+                    subtitle: Text(
+                      DateFormat('dd/MM/yyyy').format(fecha),
+                    ),
+                    trailing: const Icon(Icons.calendar_month),
+                    onTap: () async {
+                      final seleccion = await showDatePicker(
+                        context: context,
+                        initialDate: fecha,
+                        firstDate: DateTime(2000),
+                        lastDate: DateTime(2100),
+                      );
+
+                      if (seleccion != null) {
+                        actualizar(() {
+                          fecha = seleccion;
+                        });
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('Cancelar'),
+              ),
+              FilledButton(
+                onPressed: () async {
+                  final nuevoValor = double.tryParse(
+                    valorController.text.replaceAll('.', ''),
+                  );
+
+                  if (nombreController.text.trim().isEmpty ||
+                      nuevoValor == null ||
+                      nuevoValor <= 0) {
+                    return;
+                  }
+
+                  setState(() {
+                    metas[indice]['nombre'] =
+                        nombreController.text.trim();
+
+                    metas[indice]['objetivo'] = nuevoValor;
+                    metas[indice]['fecha'] =
+                        fecha.toIso8601String();
+                  });
+
+                  await _guardarMetas();
+
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext);
+                  }
+                },
+                child: const Text('Guardar cambios'),
+              ),
+            ],
+          );
+        },
+      );
+    },
+  );
+
+  nombreController.dispose();
+  valorController.dispose();
+}
 
   @override
   Widget build(BuildContext context) {
