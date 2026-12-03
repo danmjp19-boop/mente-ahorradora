@@ -31,8 +31,32 @@ class HabitosDeRiquezaApp extends StatelessWidget {
   }
 }
 
-class InicioPage extends StatelessWidget {
+class InicioPage extends StatefulWidget {
   const InicioPage({super.key});
+
+  @override
+  State<InicioPage> createState() => _InicioPageState();
+}
+
+class _InicioPageState extends State<InicioPage> {
+  int cantidadMetas = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarCantidadMetas();
+  }
+
+  Future<void> _cargarCantidadMetas() async {
+    final prefs = await SharedPreferences.getInstance();
+    final datos = prefs.getStringList('mis_metas') ?? [];
+
+    if (!mounted) return;
+
+    setState(() {
+      cantidadMetas = datos.length;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +135,7 @@ class InicioPage extends StatelessWidget {
                     child: _tarjetaEstadistica(
                       icono: Icons.track_changes,
                       titulo: 'Metas',
-                      valor: '0',
+                      valor: cantidadMetas.toString(),
                     ),
                    ),
                  ),
