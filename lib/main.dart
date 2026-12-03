@@ -388,6 +388,347 @@ class CaminoPage extends StatelessWidget {
   }    
 }
 
+class MetasPage extends StatefulWidget {
+  const MetasPage({super.key});
+
+  @override
+  State<MetasPage> createState() => _MetasPageState();
+}
+
+class _MetasPageState extends State<MetasPage> {
+  List<Map<String, dynamic>> metas = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarMetas();
+  }
+
+  Future<void> _cargarMetas() async {
+    final prefs = await SharedPreferences.getInstance();
+    final datos = prefs.getStringList('mis_metas') ?? [];
+
+    if (!mounted) return;
+
+    setState(() {
+      metas = datos.map((item) {
+        return Map<String, dynamic>.from(jsonDecode(item));
+      }).toList();
+    });
+  }
+
+  Future<void> _guardarMetas() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setStringList(
+      'mis_metas',
+      metas.map((meta) => jsonEncode(meta)).toList(),
+    );
+  }
+
+  Future<void> _crearMeta() async {
+    final nombre = TextEditingController();
+    final valor = TextEditingController();
+    DateTime? fecha;
+
+    await showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, actualizar) {
+            return AlertDialog(
+              title: const Text('Nueva meta de ahorro'),
+              content: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: nombre,
+                      decoration: const InputDecoration(
+                        labelText: 'Nombre de la meta',
+                        hintText: 'Ej: Comprar una moto',
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+                    TextField(
+                      controller: valor,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FormatoMiles()],
+                      decoration: const InputDecoration(
+                        labelText: 'Valor que necesitas',
+                        prefixText: '\$ ',
+                      ),
+                    ),
+                    const SizedBox(height: 15),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.calendar_month),
+                      title: const Text('Fecha límite'),
+                      subtitle: Text(
+                        fecha == null
+                            ? 'Seleccionar fecha'
+                            : DateFormat('dd/MM/yyyy').format(fecha!),
+                      ),
+                      onTap: () async {
+                        final seleccion = await showDatePicker(
+                          context: context,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime.now(),
+                          lastDate: DateTime(2100),
+                        );
+
+                        if (seleccion != null) {
+                          actualizar(() => fecha = seleccion);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancelar'),
+                ),
+                FilledButton(
+                  onPressed: () async {
+                    final cantidad = double.tryParse(
+                      valor.text.replaceAll('.', '').replaceAll(',', '.'),
+                    );
+
+                    if (nombre.text.trim().isEmpty ||
+                        cantidad == null ||
+                        cantidad <= 0 ||
+                        fecha == null) {
+                      return;
+                    }
+
+                    setState(() {
+                      metas.add({
+                        'nombre': nombre.text.trim(),
+                        'objetivo': cantidad,
+                        'ahorrado': 0.0,
+                        'fecha': fecha!.toIso8601String(),
+                      });
+                    });
+
+                    await _guardarMetas();
+
+                    if (dialogContext.mounted) {
+                      Navigator.pop(dialogContext);
+                    }
+                  },
+                  child: const Text('Crear meta'),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    nombre.dispose();
+    valor.dispose();
+  }
+
+  Future<void> _registrarAbono(int indice) async {
+    final controller = TextEditingController();
+
+    await showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Registrar ahorro'),
+        content: TextField(
+          controller: controller,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FormatoMiles()],
+          decoration: const InputDecoration(
+            labelText: 'Valor del abono',
+            prefixText: '\$ ',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              final cantidad = double.tryParse(
+                controller.text.replaceAll('.', '').replaceAll(',', '.'),
+              );
+
+              if (cantidad == null || cantidad <= 0) return;
+
+              setState(() {
+                metas[indice]['ahorrado'] =
+                    (metas[indice]['ahorrado'] as num).toDouble() +
+                    cantidad;
+              });
+
+              await _guardarMetas();
+
+              if (dialogContext.mounted) {
+                Navigator.pop(dialogContext);
+              }
+            },
+            child: const Text('Guardar abono'),
+          ),
+        ],
+      ),
+    );
+
+    controller.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Mis metas de ahorro'),
+        centerTitle: true,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _crearMeta,
+        icon: const Icon(Icons.add),
+        label: const Text('Nueva meta'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20),
+        child: metas.isEmpty
+            ? Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.flag_outlined,
+                      size: 65,
+                      color: Color(0xFF00C9A7),
+                    ),
+                    const SizedBox(height: 15),
+                    const Text(
+                      'Todavía no tienes metas',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Crea tu primera meta y comienza a ahorrar.',
+                      style: TextStyle(color: Colors.grey.shade400),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              )
+            : ListView.builder(
+                itemCount: metas.length,
+                itemBuilder: (context, indice) {
+                  final meta = metas[indice];
+                  final objetivo = (meta['objetivo'] as num).toDouble();
+                  final ahorrado = (meta['ahorrado'] as num).toDouble();
+
+                  final progreso = objetivo > 0
+                      ? (ahorrado / objetivo).clamp(0.0, 1.0)
+                      : 0.0;
+
+                  final restante = (objetivo - ahorrado).clamp(
+                    0.0,
+                    objetivo,
+                  );
+
+                  final cumplida = ahorrado >= objetivo;
+
+                  return Card(
+                    color: const Color(0xFF151C31),
+                    margin: const EdgeInsets.only(bottom: 16),
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(
+                                Icons.flag,
+                                color: Color(0xFF00C9A7),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  meta['nombre'],
+                                  style: const TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                              IconButton(
+                                onPressed: () async {
+                                  setState(() {
+                                    metas.removeAt(indice);
+                                  });
+                                  await _guardarMetas();
+                                },
+                                icon: const Icon(Icons.delete_outline),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Ahorrado: \$${NumberFormat('#,##0', 'es_CO').format(ahorrado)}',
+                          ),
+                          Text(
+                            'Objetivo: \$${NumberFormat('#,##0', 'es_CO').format(objetivo)}',
+                          ),
+                          const SizedBox(height: 12),
+                          LinearProgressIndicator(
+                            value: progreso,
+                            minHeight: 10,
+                            backgroundColor: Colors.white12,
+                            color: const Color(0xFF00C9A7),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          const SizedBox(height: 8),
+                          Text('${(progreso * 100).toStringAsFixed(1)}% cumplido'),
+                          Text(
+                            cumplida
+                                ? '¡Meta cumplida!'
+                                : 'Te faltan \$${NumberFormat('#,##0', 'es_CO').format(restante)}',
+                            style: TextStyle(
+                              color: cumplida
+                                  ? Colors.green
+                                  : const Color(0xFF00C9A7),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Fecha límite: ${DateFormat('dd/MM/yyyy').format(DateTime.parse(meta['fecha']))}',
+                            style: TextStyle(color: Colors.grey.shade400),
+                          ),
+                          const SizedBox(height: 12),
+                          if (!cumplida)
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton.icon(
+                                onPressed: () => _registrarAbono(indice),
+                                icon: const Icon(Icons.add),
+                                label: const Text('Registrar abono'),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+      ),
+    );
+  }
+}
+
 class DineroPage extends StatefulWidget {
   const DineroPage({super.key});
 
