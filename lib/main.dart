@@ -99,12 +99,22 @@ class InicioPage extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
+                    child: GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const MetasPage(),
+                          ),
+                        );
+                     },
                     child: _tarjetaEstadistica(
                       icono: Icons.track_changes,
                       titulo: 'Metas',
                       valor: '0',
                     ),
-                  ),
+                   ),
+                 ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: GestureDetector(
