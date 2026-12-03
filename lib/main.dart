@@ -1874,7 +1874,7 @@ Widget _opcion(
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => const CaminoPage(),
+            builder: (context) => const MetasPage(),
           ),
         );
       }
