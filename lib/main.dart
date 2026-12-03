@@ -1881,12 +1881,26 @@ const SizedBox(height: 15),
     return Column(
       children: List.generate(lista.length, (indice) {
         final item = lista[indice];
+        final fechaVencimiento =
+    (item['fechaVencimiento'] ?? '').toString();
+
+final estaPagado = item['pagado'] == true;
+
+final diasTexto = fechaVencimiento.isEmpty
+    ? ''
+    : _calcularDias(fechaVencimiento);
+
+final estaVencido = !esIngreso &&
+    !estaPagado &&
+    diasTexto.startsWith('-');
 
         return Container(
           margin: const EdgeInsets.only(bottom: 10),
           padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
           decoration: BoxDecoration(
-            color: const Color(0xFF151C31),
+            color: estaVencido
+            ? const Color(0xFF5B1B1B)
+            : const Color(0xFF151C31),
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
