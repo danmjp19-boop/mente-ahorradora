@@ -2035,7 +2035,7 @@ Widget _opcion(
             builder: (context) => const HabitosPage(),
           ),
         );
-      } else if (titulo == 'Crear una meta') {
+      } else if (titulo == 'Crear una meta' || titulo == 'Metas') {
         Navigator.push(
           context,
           MaterialPageRoute(
