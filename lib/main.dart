@@ -1892,7 +1892,57 @@ const SizedBox(height: 15),
   if (diferencia == 0) return 'Hoy';
   return '$diferencia días';
 } 
+  Future<void> _mostrarNotaMovimiento({
+  required bool esIngreso,
+  required int indice,
+}) async {
+  final lista = esIngreso ? ingresos : gastos;
 
+  if (indice < 0 || indice >= lista.length) return;
+
+  final controlador = TextEditingController(
+    text: (lista[indice]['nota'] ?? '').toString(),
+  );
+
+  await showDialog(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Nota del movimiento ☁️'),
+      content: TextField(
+        controller: controlador,
+        maxLines: 5,
+        decoration: const InputDecoration(
+          hintText: 'Escribe una nota o descripción...',
+          border: OutlineInputBorder(),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Navigator.pop(dialogContext);
+          },
+          child: const Text('Cancelar'),
+        ),
+        ElevatedButton(
+          onPressed: () async {
+            setState(() {
+              lista[indice]['nota'] = controlador.text.trim();
+            });
+
+            await _guardarDatos();
+
+            if (dialogContext.mounted) {
+              Navigator.pop(dialogContext);
+            }
+          },
+          child: const Text('Guardar nota'),
+        ),
+      ],
+    ),
+  );
+
+  controlador.dispose();
+}
     Widget _listaMovimientos({
     required List<Map<String, dynamic>> lista,
     required bool esIngreso,
@@ -1978,6 +2028,20 @@ final estaVencido = !esIngreso &&
                       Icons.edit_outlined,
                       size: 21,
                     ),
+                  ),
+                  if (!esIngreso)
+                    IconButton(
+                      tooltip: 'Notas del gasto',
+                      onPressed: () {
+                        _mostrarNota(indice: indice);
+                   },
+                   icon: Icon(
+                     (item['nota'] ?? '').toString().isNotEmpty
+                         ? Icons.cloud_done.
+                         : Icons.cloud_outlined,
+                     color: Colors.cyanAccent,
+                     size: 23,
+                   ),
                   ),
                 ],
               ),
