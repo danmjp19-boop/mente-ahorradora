@@ -1360,6 +1360,50 @@ void _mostrarFormulario({
 
   await _guardarDatos();
 }
+    void _mostrarNota({required int indice}) {
+    final controlador = TextEditingController(
+      text: (gastos[indice]['nota'] ?? '').toString(),
+    );
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Nota del gasto'),
+        content: TextField(
+          controller: controlador,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            hintText: 'Escribe una nota para este gasto...',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+            },
+            child: const Text('Cancelar'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              setState(() {
+                gastos[indice]['nota'] = controlador.text.trim();
+              });
+
+              await _guardarDatos();
+
+              if (dialogContext.mounted) {
+                Navigator.pop(dialogContext);
+              }
+
+              controlador.dispose();
+            },
+            child: const Text('Guardar'),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2034,15 +2078,15 @@ final estaVencido = !esIngreso &&
                       tooltip: 'Notas del gasto',
                       onPressed: () {
                         _mostrarNota(indice: indice);
-                   },
-                   icon: Icon(
-                     (item['nota'] ?? '').toString().isNotEmpty
-                         ? Icons.cloud_done.
-                         : Icons.cloud_outlined,
-                     color: Colors.cyanAccent,
-                     size: 23,
+                      },
+                      icon: Icon(
+                        (item['nota'] ?? '').toString().isNotEmpty
+                            ? Icons.cloud_done
+                            : Icons.cloud_outlined,
+                        color: Colors.cyanAccent,
+                        size: 23,
+                      ),
                    ),
-                  ),
                 ],
               ),
               Row(
