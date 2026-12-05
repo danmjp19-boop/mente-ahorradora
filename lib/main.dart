@@ -158,23 +158,23 @@ class _InicioPageState extends State<InicioPage> {
                        valor: 'Ver',
                      ),
                       const SizedBox(width: 12),
-Expanded(
-  child: GestureDetector(
-    onTap: () {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const VencidosPage(),
-        ),
-      );
-    },
-    child: _tarjetaEstadistica(
-      icono: Icons.warning_amber_rounded,
-      titulo: 'Vencidos',
-      valor: 'Ver',
-    ),
-  ),
-),
+                      Expanded(
+                        child: GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const VencidosPage(),
+                              ),
+                            );
+                          },
+                          child: _tarjetaEstadistica(
+                            icono: Icons.warning_amber_rounded,
+                            titulo: 'Vencidos',
+                            valor: 'Ver',
+                          ),
+                        ),
+                     ),
                    ),
                  ),
                 ],
