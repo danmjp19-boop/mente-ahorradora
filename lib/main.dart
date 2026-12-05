@@ -112,75 +112,76 @@ class _InicioPageState extends State<InicioPage> {
 
               const SizedBox(height: 15),
 
-              Row(
-                children: [
-                  Expanded(
-                    child: _tarjetaEstadistica(
-                      icono: Icons.savings_outlined,
-                      titulo: 'Ahorro',
-                      valor: '\$0',
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () async {
-                        await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const MetasPage(),
-                          ),
-                        );
+              
+Row(
+  children: [
+    Expanded(
+      child: _tarjetaEstadistica(
+        icono: Icons.savings_outlined,
+        titulo: 'Ahorro',
+        valor: '\$0',
+      ),
+    ),
+    const SizedBox(width: 12),
 
-                        await _cargarCantidadMetas();
-                      },
-                      child: _tarjetaEstadistica(
-                        icono: Icons.track_changes,
-                        titulo: 'Metas',
-                        valor: cantidadMetas.toString(),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const DineroPage(),
-                         ),
-                       );
-                     },
-                     child: _tarjetaEstadistica(
-                       icono: Icons.account_balance_wallet,
-                       titulo: 'Mi dinero',
-                       valor: 'Ver',
-                       ),
-                       ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const VencidosPage(),
-                              ),
-                            );
-                          },
-                          child: _tarjetaEstadistica(
-                            icono: Icons.warning_amber_rounded,
-                            titulo: 'Vencidos',
-                            valor: 'Ver',
-                          ),
-                        ),
-                     ),
-                   ),
-                 ),
-                ],
-              ),
+    Expanded(
+      child: GestureDetector(
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const MetasPage(),
+            ),
+          );
+          await _cargarCantidadMetas();
+        },
+        child: _tarjetaEstadistica(
+          icono: Icons.track_changes,
+          titulo: 'Metas',
+          valor: cantidadMetas.toString(),
+        ),
+      ),
+    ),
+    const SizedBox(width: 12),
+
+    Expanded(
+      child: GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const DineroPage(),
+            ),
+          );
+        },
+        child: _tarjetaEstadistica(
+          icono: Icons.account_balance_wallet,
+          titulo: 'Mi dinero',
+          valor: 'Ver',
+        ),
+      ),
+    ),
+    const SizedBox(width: 12),
+
+    Expanded(
+      child: GestureDetector(
+        onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const VencidosPage(),
+            ),
+          );
+        },
+        child: _tarjetaEstadistica(
+          icono: Icons.warning_amber_rounded,
+          titulo: 'Vencidos',
+          valor: 'Ver',
+        ),
+      ),
+    ),
+  ],
+),
 
               const SizedBox(height: 25),
 
