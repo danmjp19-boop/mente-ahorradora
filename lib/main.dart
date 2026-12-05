@@ -2080,11 +2080,13 @@ final estaVencido = !esIngreso &&
                         _mostrarNota(indice: indice);
                       },
                       icon: Icon(
-                        (item['nota'] ?? '').toString().isNotEmpty
-                            ? Icons.cloud_done
+                        (item['nota'] ?? '').toString().trim().isNotEmpty
+                            ? Icons.cloud
                             : Icons.cloud_outlined,
-                        color: Colors.cyanAccent,
-                        size: 23,
+                        color: (item['nota'] ?? '').toString().trim().isNotEmpty
+                            ? Colors.cyanAccent
+                            : Colors.white70,
+                         size: 23,
                       ),
                    ),
                 ],
