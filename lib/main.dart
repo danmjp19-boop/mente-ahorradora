@@ -1432,8 +1432,9 @@ void _mostrarFormulario({
     final totalGastos = _total(gastos);
     final disponible = totalIngresos - totalGastos;
 
-    final pendientes = gastos.where((item) => !(item['pagado'] ?? false)).length;
+    final pendientes = gastos.where((item) => !(item['pagado'] ?? false) && !_estaVencido(item)).length;
     final pagados = gastos.where((item) => (item['pagado'] ?? false)).length;
+    final vencidos = gastos.where((item) => _estaVencido(item)).length;
     final totalMovimientosGastos = gastos.length;
 
     return Scaffold(
@@ -1618,6 +1619,20 @@ void _mostrarFormulario({
     ),
     const SizedBox(width: 8),
     Expanded(
+  child: _contadorGastos(
+    'Vencidos',
+    vencidos,
+    Colors.red,
+    filtroGastos == 'vencidos',
+    () {
+      setState(() {
+        filtroGastos = 'vencidos';
+      });
+    },
+  ),
+),
+const SizedBox(width: 8),
+    Expanded(
       child: _contadorGastos(
         'Total',
         totalMovimientosGastos,
@@ -1640,7 +1655,9 @@ const SizedBox(height: 15),
       ? gastos
       : gastos.where((item) {
           final estaPagado = item['pagado'] ?? false;
-
+          if (filtroGastos == 'vencidos') {
+            return _estaVencido(item);
+          }
           if (filtroGastos == 'pagados') {
             return estaPagado;
           }
