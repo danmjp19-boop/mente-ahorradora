@@ -1939,6 +1939,18 @@ const SizedBox(height: 15),
   await _guardarDatos();
 }
 
+bool _estaVencido(Map<String, dynamic> item) {
+  if (item['pagado'] == true) return false;
+
+  final fecha =
+      (item['fechaVencimiento'] ?? '').toString();
+
+  if (fecha.isEmpty) return false;
+
+  return _calcularDias(fecha).startsWith('-');
+}
+
+
  String _calcularDias(String fecha) {
   final partes = fecha.split('/');
   if (partes.length != 3) return '';
