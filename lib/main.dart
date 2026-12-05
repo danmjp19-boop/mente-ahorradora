@@ -1662,7 +1662,7 @@ const SizedBox(height: 15),
             return estaPagado;
           }
 
-          return !estaPagado;
+          return !estaPagado && !_estaVencido(item);
         }).toList(),
   esIngreso: false,
 ),
