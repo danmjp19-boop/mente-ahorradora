@@ -156,7 +156,9 @@ class _InicioPageState extends State<InicioPage> {
                        icono: Icons.account_balance_wallet,
                        titulo: 'Mi dinero',
                        valor: 'Ver',
-                     ),
+                       ),
+                       ),
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: GestureDetector(
