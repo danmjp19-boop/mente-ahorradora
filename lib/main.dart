@@ -2239,6 +2239,227 @@ Widget _opcion(
 
 
 
+class VencidosPage extends StatefulWidget {
+  const VencidosPage({super.key});
+
+  @override
+  State<VencidosPage> createState() => _VencidosPageState();
+}
+
+class _VencidosPageState extends State<VencidosPage> {
+  List<Map<String, dynamic>> vencidos = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarVencidos();
+  }
+
+  Future<void> _cargarVencidos() async {
+    final prefs = await SharedPreferences.getInstance();
+    final datos = prefs.getStringList('lista_gastos') ?? [];
+
+    final ahora = DateTime.now();
+    final hoy = DateTime(ahora.year, ahora.month, ahora.day);
+
+    final lista = <Map<String, dynamic>>[];
+
+    for (final dato in datos) {
+      try {
+        final item = Map<String, dynamic>.from(jsonDecode(dato));
+
+        if (item['pagado'] == true) continue;
+
+        final fecha = (item['fechaVencimiento'] ?? '').toString();
+        final partes = fecha.split('/');
+
+        if (partes.length != 3) continue;
+
+        final vencimiento = DateTime(
+          int.parse(partes[2]),
+          int.parse(partes[1]),
+          int.parse(partes[0]),
+        );
+
+        if (vencimiento.isBefore(hoy)) {
+          lista.add(item);
+        }
+      } catch (_) {}
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      vencidos = lista;
+    });
+  }
+
+  Future<void> _marcarPagado(int indice) async {
+    final prefs = await SharedPreferences.getInstance();
+    final datos = prefs.getStringList('lista_gastos') ?? [];
+
+    for (int i = 0; i < datos.length; i++) {
+      final item = Map<String, dynamic>.from(jsonDecode(datos[i]));
+
+      if (item['nombre'] == vencidos[indice]['nombre'] &&
+          item['fechaVencimiento'] ==
+              vencidos[indice]['fechaVencimiento'] &&
+          item['valor'] == vencidos[indice]['valor'] &&
+          item['pagado'] != true) {
+        final ahora = DateTime.now();
+
+        item['pagado'] = true;
+        item['fechaPago'] =
+            '${ahora.day.toString().padLeft(2, '0')}/${ahora.month.toString().padLeft(2, '0')}/${ahora.year}';
+
+        datos[i] = jsonEncode(item);
+        break;
+      }
+    }
+
+    await prefs.setStringList('lista_gastos', datos);
+    await _cargarVencidos();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = vencidos.fold<double>(
+      0,
+      (suma, item) => suma + ((item['valor'] as num?)?.toDouble() ?? 0),
+    );
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Gastos vencidos'),
+        centerTitle: true,
+      ),
+      body: RefreshIndicator(
+        onRefresh: _cargarVencidos,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: const Color(0xFF5B1B1B),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Total pendiente vencido',
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '\$${NumberFormat('#,##0', 'es_CO').format(total)}',
+                    style: const TextStyle(
+                      fontSize: 27,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text('${vencidos.length} gastos vencidos'),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            if (vencidos.isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(30),
+                child: Column(
+                  children: [
+                    Icon(
+                      Icons.check_circle_outline,
+                      color: Colors.green,
+                      size: 55,
+                    ),
+                    SizedBox(height: 12),
+                    Text(
+                      '¡Excelente!',
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text('No tienes gastos vencidos.'),
+                  ],
+                ),
+              ),
+
+            ...List.generate(vencidos.length, (indice) {
+              final item = vencidos[indice];
+              final partes =
+                  item['fechaVencimiento'].toString().split('/');
+
+              final fecha = DateTime(
+                int.parse(partes[2]),
+                int.parse(partes[1]),
+                int.parse(partes[0]),
+              );
+
+              final hoy = DateTime.now();
+              final dias = DateTime(hoy.year, hoy.month, hoy.day)
+                  .difference(fecha)
+                  .inDays;
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF151C31),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: Colors.red.shade900,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item['nombre'].toString(),
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '\$${NumberFormat('#,##0', 'es_CO').format((item['valor'] as num).toDouble())}',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Venció: ${item['fechaVencimiento']} • Hace $dias días',
+                      style: const TextStyle(
+                        color: Colors.orange,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: FilledButton.icon(
+                        onPressed: () => _marcarPagado(indice),
+                        icon: const Icon(Icons.check_circle),
+                        label: const Text('Marcar pagado'),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class HabitosPage extends StatefulWidget {
   const HabitosPage({super.key});
 
