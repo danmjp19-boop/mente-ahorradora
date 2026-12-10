@@ -75,11 +75,13 @@ class _InicioPageState extends State<InicioPage> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const SizedBox(height: 20),
-              Image.asset(
-                '19BB50CE-CA47-42F2-98DB-22B36859D20B.PNG',
-                height: 160,
-                width: 160,
-               fit: BoxFit.contain,
+              Center(
+               child: Image.asset(
+                 '19BB50CE-CA47-42F2-98DB-22B36859D20B.PNG',
+                 height: 105,
+                 width: 105,
+                 fit: BoxFit.contain,
+               ),
               ),
 
               const SizedBox(height: 20),
