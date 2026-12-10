@@ -227,6 +227,27 @@ Row(
     ),
   ),
 ),
+              const SizedBox(height: 25),
+
+const Text(
+  'Desarrollado por DH © 2026',
+  textAlign: TextAlign.center,
+  style: TextStyle(
+    fontSize: 12,
+    color: Colors.grey,
+  ),
+),
+
+const SizedBox(height: 5),
+
+const Text(
+  'Versión 1.0.0',
+  textAlign: TextAlign.center,
+  style: TextStyle(
+    fontSize: 11,
+    color: Colors.grey,
+  ),
+),
               const SizedBox(height: 20),
             ],
           ),
