@@ -31,3 +31,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - 19BB50CE-CA47-42F2-98DB-22B36859D20B.PNG
