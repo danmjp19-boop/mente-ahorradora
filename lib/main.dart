@@ -2921,7 +2921,21 @@ Future<void> _guardarRespaldoManual() async {
       appBar: AppBar(
         title: const Text('Historial mensual'),
       ),
-      body: meses.isEmpty
+      body: Column(
+  children: [
+    Padding(
+      padding: const EdgeInsets.all(16),
+      child: SizedBox(
+        width: double.infinity,
+        child: ElevatedButton.icon(
+          onPressed: _guardarRespaldoManual,
+          icon: const Icon(Icons.save),
+          label: const Text('Guardar respaldo ahora'),
+        ),
+      ),
+    ),
+    Expanded(
+      child: meses.isEmpty
           ? const Center(
               child: Text('Todavía no hay respaldos mensuales'),
             )
@@ -2938,6 +2952,6 @@ Future<void> _guardarRespaldoManual() async {
                 );
               },
             ),
-    );
-  }
-}
+    ),
+  ],
+),
