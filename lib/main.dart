@@ -3017,11 +3017,30 @@ Future<void> _guardarRespaldoManual() async {
                 final mes = meses[index];
 
                 return ListTile(
-                  leading: const Icon(Icons.calendar_month),
-                  title: Text(mes),
-                  trailing: const Icon(Icons.arrow_forward_ios),
-                  onTap: () => _verMes(mes),
-                );
+  leading: const Icon(Icons.calendar_month),
+  title: Text(mes),
+  trailing: Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Icon(Icons.arrow_forward_ios),
+      PopupMenuButton<String>(
+        icon: const Icon(Icons.more_vert),
+        onSelected: (opcion) {
+          if (opcion == 'eliminar') {
+            _eliminarRespaldo(mes);
+          }
+        },
+        itemBuilder: (context) => [
+          const PopupMenuItem(
+            value: 'eliminar',
+            child: Text('Eliminar historial'),
+          ),
+        ],
+      ),
+    ],
+  ),
+  onTap: () => _verMes(mes),
+);
               },
             ),
          ),
