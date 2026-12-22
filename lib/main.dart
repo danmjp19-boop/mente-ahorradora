@@ -149,7 +149,29 @@ class _InicioPageState extends State<InicioPage> {
 
               _tarjetaPrincipal(),
 
-              const SizedBox(height: 25),
+const SizedBox(height: 20),
+
+Card(
+  child: ListTile(
+    leading: const Icon(
+      Icons.calendar_month,
+      color: Color(0xFFD6A637),
+    ),
+    title: const Text('Historial mensual'),
+    subtitle: const Text('Consulta tus respaldos anteriores'),
+    trailing: const Icon(Icons.arrow_forward_ios, size: 18),
+    onTap: () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HistorialMensualPage(),
+        ),
+      );
+    },
+  ),
+),
+
+const SizedBox(height: 25),
 
               const Text(
                 'Tus hábitos de hoy',
