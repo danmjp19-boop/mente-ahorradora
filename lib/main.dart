@@ -2886,7 +2886,35 @@ class _HistorialMensualPageState
       ),
     );
   }
+Future<void> _guardarRespaldoManual() async {
+  final prefs = await SharedPreferences.getInstance();
 
+  final fecha = DateFormat('yyyy-MM-dd_HH-mm-ss')
+      .format(DateTime.now());
+
+  final datos = {
+    'ingresos': prefs.getStringList('lista_ingresos') ?? [],
+    'gastos': prefs.getStringList('lista_gastos') ?? [],
+    'metas': prefs.getStringList('mis_metas') ?? [],
+    'metas_ahorro': prefs.getStringList('mis_metas_ahorro') ?? [],
+    'habitos': prefs.getStringList('lista_habitos') ?? [],
+  };
+
+  await prefs.setString(
+    'respaldo_$fecha',
+    jsonEncode(datos),
+  );
+
+  await _cargarMeses();
+
+  if (!mounted) return;
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Respaldo guardado correctamente'),
+    ),
+  );
+}
   @override
   Widget build(BuildContext context) {
     return Scaffold(
