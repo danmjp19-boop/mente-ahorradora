@@ -2875,10 +2875,54 @@ class _HistorialMensualPageState
                   '${entrada.key} (${registros.length})',
                 ),
                 children: registros.map((registro) {
-                  return ListTile(
-                    title: Text(registro.toString()),
-                  );
-                }).toList(),
+  Map<String, dynamic> dato = {};
+
+  try {
+    dato = jsonDecode(registro.toString())
+        as Map<String, dynamic>;
+  } catch (_) {
+    return ListTile(
+      title: Text(registro.toString()),
+    );
+  }
+
+  final nombre = dato['nombre']?.toString() ?? 'Sin nombre';
+  final valor = dato['valor'] ?? 0;
+  final pagado = dato['pagado'] == true;
+  final fechaPago = dato['fechaPago']?.toString() ?? '';
+  final vencimiento =
+      dato['fechaVencimiento']?.toString() ?? '';
+
+  return Card(
+    margin: const EdgeInsets.symmetric(
+      horizontal: 12,
+      vertical: 5,
+    ),
+    child: ListTile(
+      title: Text(
+        nombre,
+        style: const TextStyle(
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Valor: \$${valor.toString()}'),
+          Text(pagado ? 'Estado: Pagado' : 'Estado: Pendiente'),
+          if (fechaPago.isNotEmpty)
+            Text('Fecha de pago: $fechaPago'),
+          if (vencimiento.isNotEmpty)
+            Text('Vencimiento: $vencimiento'),
+        ],
+      ),
+      leading: Icon(
+        pagado ? Icons.check_circle : Icons.pending_actions,
+        color: pagado ? Colors.green : Colors.orange,
+      ),
+    ),
+  );
+}).toList(),
               );
             }).toList(),
           ),
