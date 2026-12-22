@@ -2930,6 +2930,34 @@ class _HistorialMensualPageState
       ),
     );
   }
+  Future<void> _eliminarRespaldo(String mes) async {
+  final confirmar = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('Eliminar historial'),
+      content: Text('¿Deseas eliminar el respaldo de $mes?'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('Cancelar'),
+        ),
+        TextButton(
+          onPressed: () => Navigator.pop(context, true),
+          child: const Text('Eliminar'),
+        ),
+      ],
+    ),
+  );
+
+  if (confirmar != true) return;
+
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.remove('respaldo_$mes');
+
+  if (mounted) {
+    setState(() => meses.remove(mes));
+  }
+}
 Future<void> _guardarRespaldoManual() async {
   final prefs = await SharedPreferences.getInstance();
 
