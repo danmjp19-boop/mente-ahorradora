@@ -5,7 +5,46 @@ import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
 import 'dart:convert';
 
-void main() {
+Future<void> _respaldarMesAnterior() async {
+  final prefs = await SharedPreferences.getInstance();
+
+  final ahora = DateTime.now();
+  final mesActual = DateFormat('yyyy-MM').format(ahora);
+  final ultimoMes = prefs.getString('ultimo_mes_activo');
+
+  if (ultimoMes == null) {
+    await prefs.setString('ultimo_mes_activo', mesActual);
+    return;
+  }
+
+  if (ultimoMes == mesActual) return;
+
+  final claveRespaldo = 'respaldo_$ultimoMes';
+
+  // Nunca sobrescribir un respaldo existente.
+  if (!prefs.containsKey(claveRespaldo)) {
+    final datos = {
+      'ingresos': prefs.getStringList('lista_ingresos') ?? [],
+      'gastos': prefs.getStringList('lista_gastos') ?? [],
+      'metas': prefs.getStringList('mis_metas') ?? [],
+      'metas_ahorro': prefs.getStringList('mis_metas_ahorro') ?? [],
+      'habitos': prefs.getStringList('lista_habitos') ?? [],
+    };
+
+    await prefs.setString(
+      claveRespaldo,
+      jsonEncode(datos),
+    );
+  }
+
+  await prefs.setString('ultimo_mes_activo', mesActual);
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  await _respaldarMesAnterior();
+
   runApp(const HabitosDeRiquezaApp());
 }
 
