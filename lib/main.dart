@@ -2796,3 +2796,98 @@ class FormatoMiles extends TextInputFormatter {
     );
   }
 }
+class HistorialMensualPage extends StatefulWidget {
+  const HistorialMensualPage({super.key});
+
+  @override
+  State<HistorialMensualPage> createState() =>
+      _HistorialMensualPageState();
+}
+
+class _HistorialMensualPageState
+    extends State<HistorialMensualPage> {
+  List<String> meses = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarMeses();
+  }
+
+  Future<void> _cargarMeses() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    final lista = prefs.getKeys()
+        .where((key) => key.startsWith('respaldo_'))
+        .map((key) => key.replaceFirst('respaldo_', ''))
+        .toList()
+      ..sort((a, b) => b.compareTo(a));
+
+    if (mounted) {
+      setState(() => meses = lista);
+    }
+  }
+
+  Future<void> _verMes(String mes) async {
+    final prefs = await SharedPreferences.getInstance();
+    final contenido = prefs.getString('respaldo_$mes');
+
+    if (contenido == null) return;
+
+    final datos = jsonDecode(contenido) as Map<String, dynamic>;
+
+    if (!mounted) return;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Scaffold(
+          appBar: AppBar(title: Text('Respaldo $mes')),
+          body: ListView(
+            padding: const EdgeInsets.all(16),
+            children: datos.entries.map((entrada) {
+              final registros = entrada.value as List<dynamic>;
+
+              return ExpansionTile(
+                title: Text(
+                  '${entrada.key} (${registros.length})',
+                ),
+                children: registros.map((registro) {
+                  return ListTile(
+                    title: Text(registro.toString()),
+                  );
+                }).toList(),
+              );
+            }).toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Historial mensual'),
+      ),
+      body: meses.isEmpty
+          ? const Center(
+              child: Text('Todavía no hay respaldos mensuales'),
+            )
+          : ListView.builder(
+              itemCount: meses.length,
+              itemBuilder: (context, index) {
+                final mes = meses[index];
+
+                return ListTile(
+                  leading: const Icon(Icons.calendar_month),
+                  title: Text(mes),
+                  trailing: const Icon(Icons.arrow_forward_ios),
+                  onTap: () => _verMes(mes),
+                );
+              },
+            ),
+    );
+  }
+}
