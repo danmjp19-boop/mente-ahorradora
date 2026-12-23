@@ -3050,11 +3050,7 @@ Future<void> _guardarRespaldoManual() async {
     'respaldo_$fecha',
     jsonEncode(datos),
   );
-  await FlutterFileSaver().writeFileAsString(
-  fileName: 'respaldo_$fecha.json',
-  data: jsonEncode(datos),
-);
-
+  
   await _cargarMeses();
 
   if (!mounted) return;
