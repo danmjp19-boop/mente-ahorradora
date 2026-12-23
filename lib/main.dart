@@ -2960,6 +2960,77 @@ class _HistorialMensualPageState
   if (mounted) {
     setState(() => meses.remove(mes));
   }
+  Future<void> _exportarRespaldoExcel(String mes) async {
+  final prefs = await SharedPreferences.getInstance();
+  final contenido = prefs.getString('respaldo_$mes');
+
+  if (contenido == null) return;
+
+  final datos = jsonDecode(contenido) as Map<String, dynamic>;
+  final excel = Excel.createExcel();
+  final hoja = excel['Respaldo'];
+
+  final filas = <Map<String, String>>[];
+  final columnas = <String>['Sección'];
+
+  for (final entrada in datos.entries) {
+    final registros = entrada.value as List<dynamic>;
+
+    for (final registro in registros) {
+      Map<String, dynamic> dato;
+
+      try {
+        dato = Map<String, dynamic>.from(
+          jsonDecode(registro.toString()),
+        );
+      } catch (_) {
+        dato = {'Registro': registro.toString()};
+      }
+
+      final fila = <String, String>{
+        'Sección': entrada.key,
+      };
+
+      dato.forEach((clave, valor) {
+        fila[clave] = valor?.toString() ?? '';
+        if (!columnas.contains(clave)) {
+          columnas.add(clave);
+        }
+      });
+
+      filas.add(fila);
+    }
+  }
+
+  hoja.appendRow(
+    columnas.map((columna) => TextCellValue(columna)).toList(),
+  );
+
+  for (final fila in filas) {
+    hoja.appendRow(
+      columnas
+          .map((columna) => TextCellValue(fila[columna] ?? ''))
+          .toList(),
+    );
+  }
+
+  final bytes = excel.encode();
+
+  if (bytes == null) return;
+
+  await FlutterFileSaver().writeFileAsBytes(
+    fileName: 'respaldo_$mes.xlsx',
+    bytes: Uint8List.fromList(bytes),
+  );
+
+  if (!mounted) return;
+
+  ScaffoldMessenger.of(context).showSnackBar(
+    const SnackBar(
+      content: Text('Respaldo exportado a Excel correctamente'),
+    ),
+  );
+}
 }
 Future<void> _guardarRespaldoManual() async {
   final prefs = await SharedPreferences.getInstance();
