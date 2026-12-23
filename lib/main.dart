@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'dart:convert';
 import 'package:excel/excel.dart';
 import 'package:flutter_file_saver/flutter_file_saver.dart';
+import 'dart:typed_data';
 
 Future<void> _respaldarMesAnterior() async {
   final prefs = await SharedPreferences.getInstance();
